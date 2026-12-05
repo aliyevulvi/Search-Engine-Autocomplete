@@ -1,19 +1,21 @@
 
 import java.util.Map;
 import java.util.HashMap;
+import java.util.ArrayList;
 
 public class Trie {
 
 	public static Node rootNode = new Node();
 	public static int rankValue = 0;
-	public static HashMap<Integer, Integer> freqArray = new HashMap<>();
+	//public static HashMap<Integer, Integer> freqArray = new HashMap<>();
+	public static ArrayList<Integer> freqList = new ArrayList<>();
 
 	public static void main(String[] args) {
 		HashMap<String, Integer> data = FileReader.read();
-		
+
 		if (data == null) {
-		    System.out.println("Error Occured");
-		    return;
+			System.out.println("Error Occured");
+			return;
 		}
 		System.out.println("Data Size : " + data.size());
 		data.forEach((key, value) -> insert(rootNode, key, value));
@@ -23,9 +25,21 @@ public class Trie {
 //		insert(rootNode, "toast", 4);
 //		insert(rootNode, "adana", 4);
 		rankTrie(rootNode);
-		System.out.println("root");
-		printTrie(rootNode);
+		Sparse.buildStructure(freqList);
+		int a = 0;
+		for (int i = 0; i < freqList.size(); i++) {
+		    System.out.print(i+":"+freqList.get(i)+"\t");
+		}
 		System.out.println();
+		System.out.println("\nRMxQ Sparse : " + Sparse.RMxQ(freqList, 8, 11));
+		//try {
+//			JsonMaker.exportToJson(rootNode, "visual/trie_data.json", -1);
+//		} catch (Exception e) {
+//			e.printStackTrace();
+//		}
+		//System.out.println("root");
+		//printTrie(rootNode);
+//		System.out.println();
 		//freqArray.forEach((key, value) -> System.out.print(key + ":" + value + "\t"));
 		//System.out.println();
 	}
@@ -128,14 +142,14 @@ public class Trie {
 			currNode.rank = rankValue;
 			currNode.l = rankValue;
 			currNode.r = rankValue;
-			freqArray.put(rankValue, currNode.frequency);
+			freqList.add(currNode.frequency);
 			rankValue++;
 			return;
 		}
 
 		if (currNode.isEow) {
 			currNode.rank = rankValue;
-			freqArray.put(rankValue, currNode.frequency);
+			freqList.add(currNode.frequency);
 			rankValue++;
 		}
 

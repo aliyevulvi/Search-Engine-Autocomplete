@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Compressed Trie Görselleştirici</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --eow: #22c55e;
+    --eow-bg: rgba(34, 197, 94, 0.14);
+    --range: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button, input[type="text"], label.file-btn {
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:hover, label.file-btn:hover { border-color: var(--accent); }
+  input[type="text"] { cursor: text; width: 210px; }
+  input[type="file"] { display: none; }
+  .stats { font-size: 12px; color: var(--muted); }
+  main {
+    flex: 1;
+    overflow: auto;
+    padding: 20px;
+  }
+  ul.tree, ul.tree ul {
+    list-style: none;
+    margin: 0;
+    padding-left: 24px;
+    position: relative;
+  }
+  ul.tree { padding-left: 0; }
+  ul.tree ul::before {
+    content: "";
+    position: absolute;
+    left: 9px;
+    top: 0;
+    bottom: 12px;
+    border-left: 1px dashed #475569;
+  }
+  li.node-item {
+    position: relative;
+    margin: 6px 0;
+  }
+  ul.tree ul > li.node-item::before {
+    content: "";
+    position: absolute;
+    left: -15px;
+    top: 15px;
+    width: 15px;
+    border-top: 1px dashed #475569;
+  }
+  .node-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s;
+  }
+  .node-card:hover { border-color: var(--accent); }
+  .node-card.eow {
+    border-color: var(--eow);
+    background: var(--eow-bg);
+  }
+  .node-card.highlight {
+    outline: 2px solid #f43f5e;
+    background: rgba(244, 63, 94, 0.18);
+  }
+  .toggle {
+    width: 16px;
+    text-align: center;
+    color: var(--accent);
+    font-weight: bold;
+  }
+  .edge-label {
+    font-weight: bold;
+    color: #fff;
+    background: #334155;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .badge-range {
+    color: var(--range);
+    font-size: 12px;
+  }
+  .badge-term {
+    color: var(--eow);
+    font-size: 12px;
+  }
+  .badge-muted {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .collapsed > ul { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="controls">
+    <label class="file-btn">
+      📂 JSON Yükle (trie_data.json)
+      <input type="file" id="fileInput" accept=".json">
+    </label>
+    <input type="text" id="searchInput" placeholder="Terim veya kenar ara...">
+    <button onclick="expandAll()">Tümünü Aç</button>
+    <button onclick="collapseAll()">Tümünü Kapat</button>
+    <button onclick="expandToDepth(2)">2. Seviyeye Kadar Aç</button>
+  </div>
+  <div class="stats" id="statsBar">Örnek tiny.tsv verisi yüklendi</div>
+</header>
+
+<main id="treeContainer"></main>
+
+<script>
+// Java kodundaki tinyData ile birebir uyumlu başlangıç verisi
+const sampleData = {
+  label: "ROOT", isEnd: false, term: null, freq: 0, rank: -1, l: 0, r: 11, childCount: 2,
+  children: [
+    {
+      label: "k", isEnd: false, term: null, freq: 0, rank: -1, l: 0, r: 8, childCount: 2,
+      children: [
+        {
+          label: "a", isEnd: false, term: null, freq: 0, rank: -1, l: 0, r: 6, childCount: 4,
+          children: [
+            { label: "hve", isEnd: true, term: "kahve", freq: 90, rank: 0, l: 0, r: 0, childCount: 0, children: [] },
+            {
+              label: "le", isEnd: true, term: "kale", freq: 25, rank: 1, l: 1, r: 2, childCount: 1,
+              children: [
+                { label: "m", isEnd: true, term: "kalem", freq: 40, rank: 2, l: 2, r: 2, childCount: 0, children: [] }
+              ]
+            },
+            {
+              label: "r", isEnd: true, term: "kar", freq: 60, rank: 3, l: 3, r: 5, childCount: 2,
+              children: [
+                { label: "a", isEnd: true, term: "kara", freq: 15, rank: 4, l: 4, r: 4, childCount: 0, children: [] },
+                { label: "tal", isEnd: true, term: "kartal", freq: 75, rank: 5, l: 5, r: 5, childCount: 0, children: [] }
+              ]
+            },
+            { label: "sa", isEnd: true, term: "kasa", freq: 30, rank: 6, l: 6, r: 6, childCount: 0, children: [] }
+          ]
+        },
+        {
+          label: "e", isEnd: false, term: null, freq: 0, rank: -1, l: 7, r: 8, childCount: 2,
+          children: [
+            { label: "di", isEnd: true, term: "kedi", freq: 85, rank: 7, l: 7, r: 7, childCount: 0, children: [] },
+            { label: "k", isEnd: true, term: "kek", freq: 50, rank: 8, l: 8, r: 8, childCount: 0, children: [] }
+          ]
+        }
+      ]
+    },
+    {
+      label: "ma", isEnd: false, term: null, freq: 0, rank: -1, l: 9, r: 11, childCount: 2,
+      children: [
+        {
+          label: "s", isEnd: false, term: null, freq: 0, rank: -1, l: 9, r: 10, childCount: 2,
+          children: [
+            { label: "a", isEnd: true, term: "masa", freq: 45, rank: 9, l: 9, r: 9, childCount: 0, children: [] },
+            { label: "ke", isEnd: true, term: "maske", freq: 20, rank: 10, l: 10, r: 10, childCount: 0, children: [] }
+          ]
+        },
+        { label: "vi", isEnd: true, term: "mavi", freq: 55, rank: 11, l: 11, r: 11, childCount: 0, children: [] }
+      ]
+    }
+  ]
+};
+
+let currentData = sampleData;
+
+function countNodes(node) {
+  let total = 1, terms = node.isEnd ? 1 : 0;
+  for (const c of (node.children || [])) {
+    const res = countNodes(c);
+    total += res.total;
+    terms += res.terms;
+  }
+  return { total, terms };
+}
+
+function createNodeElement(node, depth = 0) {
+  const li = document.createElement("li");
+  li.className = "node-item";
+  li.dataset.depth = depth;
+
+  const hasChildren = node.children && node.children.length > 0;
+  // Büyük ağaçlarda ilk yüklemede 2. seviyeden sonrasını kapalı tut
+  if (hasChildren && depth >= 2) li.classList.add("collapsed");
+
+  const card = document.createElement("div");
+  card.className = "node-card" + (node.isEnd ? " eow" : "");
+  card.dataset.search = `${node.label} ${node.term || ""}`.toLowerCase();
+
+  const toggle = document.createElement("span");
+  toggle.className = "toggle";
+  toggle.textContent = hasChildren ? (li.classList.contains("collapsed") ? "▶" : "▼") : "•";
+  card.appendChild(toggle);
+
+  const label = document.createElement("span");
+  label.className = "edge-label";
+  label.textContent = node.label;
+  card.appendChild(label);
+
+  if (node.l !== -1 && node.r !== -1) {
+    const range = document.createElement("span");
+    range.className = "badge-range";
+    range.textContent = `[${node.l}, ${node.r}]`;
+    card.appendChild(range);
+  }
+
+  if (node.isEnd) {
+    const termBadge = document.createElement("span");
+    termBadge.className = "badge-term";
+    termBadge.textContent = `✓ "${node.term}" (freq: ${node.freq}, rank: ${node.rank})`;
+    card.appendChild(termBadge);
+  }
+
+  if (hasChildren) {
+    const countBadge = document.createElement("span");
+    countBadge.className = "badge-muted";
+    countBadge.textContent = `(${node.children.length} dal)`;
+    card.appendChild(countBadge);
+
+    card.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isCollapsed = li.classList.toggle("collapsed");
+      toggle.textContent = isCollapsed ? "▶" : "▼";
+    });
+  }
+
+  li.appendChild(card);
+
+  if (hasChildren) {
+    const ul = document.createElement("ul");
+    for (const child of node.children) {
+      ul.appendChild(createNodeElement(child, depth + 1));
+    }
+    li.appendChild(ul);
+  }
+
+  return li;
+}
+
+function renderTree(data) {
+  const container = document.getElementById("treeContainer");
+  container.innerHTML = "";
+  const rootUl = document.createElement("ul");
+  rootUl.className = "tree";
+  rootUl.appendChild(createNodeElement(data, 0));
+  container.appendChild(rootUl);
+
+  const stats = countNodes(data);
+  document.getElementById("statsBar").textContent =
+    `Toplam Düğüm: ${stats.total} | Terim (EOW) Sayısı: ${stats.terms}`;
+}
+
+function expandAll() {
+  document.querySelectorAll("li.node-item").forEach(li => {
+    li.classList.remove("collapsed");
+    const t = li.querySelector(":scope > .node-card > .toggle");
+    if (t && t.textContent !== "•") t.textContent = "▼";
+  });
+}
+
+function collapseAll() {
+  document.querySelectorAll("li.node-item").forEach(li => {
+    if (li.dataset.depth !== "0" && li.querySelector(":scope > ul")) {
+      li.classList.add("collapsed");
+      const t = li.querySelector(":scope > .node-card > .toggle");
+      if (t) t.textContent = "▶";
+    }
+  });
+}
+
+function expandToDepth(maxD) {
+  document.querySelectorAll("li.node-item").forEach(li => {
+    const d = parseInt(li.dataset.depth, 10);
+    const hasUl = !!li.querySelector(":scope > ul");
+    if (!hasUl) return;
+    const t = li.querySelector(":scope > .node-card > .toggle");
+    if (d < maxD) {
+      li.classList.remove("collapsed");
+      if (t) t.textContent = "▼";
+    } else {
+      li.classList.add("collapsed");
+      if (t) t.textContent = "▶";
+    }
+  });
+}
+
+document.getElementById("fileInput").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      currentData = JSON.parse(ev.target.result);
+      renderTree(currentData);
+    } catch (err) {
+      alert("JSON okunamadı: " + err.message);
+    }
+  };
+  reader.readAsText(file, "UTF-8");
+});
+
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll(".node-card").forEach(c => c.classList.remove("highlight"));
+  if (!q) return;
+
+  document.querySelectorAll(".node-card").forEach(card => {
+    if (card.dataset.search.includes(q)) {
+      card.classList.add("highlight");
+      let parent = card.parentElement.parentElement;
+      while (parent && parent.id !== "treeContainer") {
+        if (parent.tagName === "LI") {
+          parent.classList.remove("collapsed");
+          const t = parent.querySelector(":scope > .node-card > .toggle");
+          if (t && t.textContent !== "•") t.textContent = "▼";
+        }
+        parent = parent.parentElement;
+      }
+    }
+  });
+});
+
+renderTree(currentData);
+</script>
+</body>
+</html>
