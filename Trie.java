@@ -26,12 +26,17 @@ public class Trie {
 //		insert(rootNode, "adana", 4);
 		rankTrie(rootNode);
 		Sparse.buildStructure(freqList);
-		int a = 0;
-		for (int i = 0; i < freqList.size(); i++) {
-		    System.out.print(i+":"+freqList.get(i)+"\t");
-		}
-		System.out.println();
-		System.out.println("\nRMxQ Sparse : " + Sparse.RMxQ(freqList, 8, 11));
+		//FischerHeun.buildStructure(freqList);
+		//int rmxq = FischerHeun.RMxQ(1,6);
+		
+		//System.out.println("FH RMxQ Rank : " + rmxq + " Freq : " + freqList.get(rmxq));
+		//int a = 0;
+//		for (int i = 0; i < freqList.size(); i++) {
+//		    System.out.print(i+":"+freqList.get(i)+"\t");
+//		}
+//		System.out.println();
+        int rmxq = Sparse.RMxQ(freqList, 1, 6);
+		System.out.println("\nRMxQ Sparse RMxQ Rank : " + rmxq + " Freq : " + freqList.get(rmxq));    
 		//try {
 //			JsonMaker.exportToJson(rootNode, "visual/trie_data.json", -1);
 //		} catch (Exception e) {

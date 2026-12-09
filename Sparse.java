@@ -27,7 +27,33 @@ public class Sparse {
 			}
 		}
 
-		printSparseTable(freqList, k);
+		//printSparseTable(freqList, k);
+
+	}
+	
+	public static void buildStructure(ArrayList<Integer> allFreqs, ArrayList<Integer> freqList) {
+
+		int k = 0;
+		while (Math.pow(2, k) <= freqList.size()) {
+			k++;
+		}
+
+		if (k != 0)
+			k--;
+
+		sparseTable = new int[freqList.size()][k + 1];
+
+		for (int i = 0; i < freqList.size(); i++) {
+			for (int j = 0; j < k + 1; j++) {
+				if (j == 0) {
+					sparseTable[i][j] = allFreqs.indexOf(freqList.get(i));
+				} else {
+					sparseTable[i][j] = getMaxRank(freqList, i, j) != -1 ? allFreqs.indexOf(freqList.get(getMaxRank(freqList, i, j))) : -1;
+				}
+			}
+		}
+
+		//printSparseTable(freqList, k);
 
 	}
 
@@ -64,13 +90,9 @@ public class Sparse {
 		}
 		if (k != 0)
 			k--;
-
-		System.out.println("k : " + k);
+			
 		if (j - i + 1 > (int)Math.pow(2, k)) {
 			
-//			i + 2^k - 1;
-//			sparseTable[i][k]
-//			sparseTable[j - (int)Math.pow(2, k) + 1][k]
 			
 			if (freqList.get(sparseTable[i][k]) > freqList.get(sparseTable[j - (int)Math.pow(2, k) + 1][k])) {
 			    return sparseTable[i][k];
@@ -80,26 +102,13 @@ public class Sparse {
 			    return Math.min(sparseTable[i][k], sparseTable[j - (int)Math.pow(2, k) + 1][k]);
 			}
 			
-			
-			//System.out.println("i j " + i + " " + j);
-//			if (freqArray.get(RMxQ(freqArray, i, i + (int)Math.pow(2, k) - 1)) > freqArray.get(RMxQ(freqArray, j - (int)Math.pow(2, k) + 1, j))) {
-//				System.out.println("boyuk");
-//				return RMxQ(freqArray, i, i + (int)Math.pow(2, k) - 1);
-//			} else if (freqArray.get(RMxQ(freqArray, i, i + (int)Math.pow(2, k) - 1)) < freqArray.get(RMxQ(freqArray, j - (int)Math.pow(2, k) + 1, j))) {
-//				System.out.println("kicik");
-//				return RMxQ(freqArray, j - (int)Math.pow(2, k) + 1, j);
-//			} else {
-//				return Math.min(RMxQ(freqArray, i, i + (int)Math.pow(2, k) - 1), RMxQ(freqArray, j - (int)Math.pow(2, k) + 1, j));
-//			}
 
 		} else {
-			System.out.println("i j return " + i + " " + j + " " + sparseTable[i][k]);
 			return sparseTable[i][k];
 		}
 	}
 
 	public static void printSparseTable(ArrayList<Integer> freqList, int k) {
-		System.out.println("Freq Array");;
 		//freqArray.forEach((key, value) -> System.out.print(key + ":" + value + "\t"));
 //		System.out.println();
 //		System.out.println("-".repeat(25));
