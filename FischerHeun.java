@@ -46,9 +46,9 @@ public class FischerHeun {
 		if (!cartesianNumbers.containsKey(block.type)) {
 			cartesianNumbers.put(block.type, block.constructBT());
 		}
-
-		for (Block b : blocks) {
-			blockMaximaList.add(b.freqs.get(cartesianNumbers.get(b.type)[0][b.freqs.size() - 1]));
+		
+		for (int i = 0; i < blocks.size(); i++) {
+		    blockMaximaList.add(blockSize*i + cartesianNumbers.get(blocks.get(i).type)[0][blocks.get(i).freqs.size() - 1]);
 		}
 
 		Sparse.buildStructure(freqList, blockMaximaList);

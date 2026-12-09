@@ -6,7 +6,7 @@ import java.util.Scanner;
 
 public class Console {
 
-    public static int suggestionNum = 10;
+    public static int suggestionNum = 3;
     public static String choice = "";
     public static PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
 
@@ -65,7 +65,7 @@ public class Console {
 
         int foundRank = choice.equals("1") ? Sparse.RMxQ(freqList, interval[0], interval[1]) : FischerHeun.RMxQ(interval[0], interval[1]);
         maxHeap.add(freqList.get(foundRank));
-        if (maxHeap.size() >= sugNum) {
+        if (maxHeap.size() == sugNum) {
             return;
         }
 
@@ -76,18 +76,18 @@ public class Console {
 
         } else if (foundRank - 1 == interval[0]) {
             maxHeap.add(freqList.get(foundRank - 1));
-            if (maxHeap.size() >= sugNum) {
+            if (maxHeap.size() == sugNum) {
                 return;
             }
         } else {
             calculate(leftInterval, freqList);
         }
 
-        if (foundRank == interval[1]) {
+        if () {
 
         } else if (foundRank + 1 == interval[1]) {
             maxHeap.add(freqList.get(foundRank + 1));
-            if (maxHeap.size() >= sugNum) {
+            if (maxHeap.size() == sugNum) {
                 return;
             }
         } else {

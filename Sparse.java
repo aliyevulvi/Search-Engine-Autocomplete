@@ -3,7 +3,16 @@ import java.util.ArrayList;
 public class Sparse {
 	public static int[][] sparseTable = null;
 	public static int[][] sparseTableFischerHeun = null;
-
+	
+	public static ArrayList<Integer> allFreqsFH = new ArrayList<>();
+	
+	public static void clear() {
+		sparseTable = null;
+		sparseTableFischerHeun = null;
+		allFreqsFH = null;
+		
+	}
+	
 	public static void buildStructure(ArrayList<Integer> freqList) {
 
 		int k = 0;
@@ -31,7 +40,8 @@ public class Sparse {
 	}
 	
 	public static void buildStructure(ArrayList<Integer> allFreqs, ArrayList<Integer> freqList) {
-
+        allFreqsFH = allFreqs;
+        
 		int k = 0;
 		while (Math.pow(2, k) <= freqList.size()) {
 			k++;
@@ -41,18 +51,43 @@ public class Sparse {
 			k--;
 
 		sparseTableFischerHeun = new int[freqList.size()][k + 1];
+		System.out.println(allFreqs + "  " + k);
+		System.out.println(freqList);
 
 		for (int i = 0; i < freqList.size(); i++) {
 			for (int j = 0; j < k + 1; j++) {
 				if (j == 0) {
-					sparseTableFischerHeun[i][j] = allFreqs.indexOf(freqList.get(i));
+					sparseTableFischerHeun[i][j] = freqList.get(i);
 				} else {
-					sparseTableFischerHeun[i][j] = getMaxRank(freqList, i, j) != -1 ? allFreqs.indexOf(freqList.get(getMaxRank(freqList, i, j))) : -1;
+					int maksIndeks = getMaxRank(freqList, i, j, 0);
+					sparseTableFischerHeun[i][j] = maksIndeks  != -1 ? maksIndeks : -1;
 				}
 			}
 		}
 
-		//printSparseTable(freqList, k);
+		printSparseTable(freqList, k);
+
+	}
+	
+	public static int getMaxRank(ArrayList<Integer> freqList, int i, int j, int onemsiz) {
+		int rightIndex = i + (int)Math.pow(2, j) - 1;
+
+		if (rightIndex > freqList.size() - 1) {
+			return -1;
+		}
+
+		int maxFreqRank = allFreqsFH.get(freqList.get(i));
+		int rankIndex = freqList.get(i);
+
+		for (int x = i; x < rightIndex; x++) {
+			if (allFreqsFH.get(freqList.get(x+1)) > maxFreqRank) {
+				maxFreqRank = allFreqsFH.get(freqList.get(x + 1));
+				rankIndex = freqList.get(x+1);
+			}
+		}
+        
+		return freqList.indexOf(rankIndex);
+
 
 	}
 
@@ -147,14 +182,11 @@ public class Sparse {
 		System.out.println();
 		for (int i = 0; i < freqList.size(); i++) {
 			for (int j = 0; j < k + 1; j++) {
-				System.out.print(sparseTable[i][j] + " | ");
+				System.out.print(sparseTableFischerHeun[i][j] + " | ");
 			}
 			System.out.println();
 		}
 	}
 
-	public static void clear() {
-		sparseTable = null;
-	}
 
 }
