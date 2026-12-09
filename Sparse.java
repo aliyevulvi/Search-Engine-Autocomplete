@@ -1,9 +1,8 @@
-import java.util.Map;
 import java.util.ArrayList;
-import java.util.HashMap;
 
 public class Sparse {
 	public static int[][] sparseTable = null;
+	public static int[][] sparseTableFischerHeun = null;
 
 	public static void buildStructure(ArrayList<Integer> freqList) {
 
@@ -41,14 +40,14 @@ public class Sparse {
 		if (k != 0)
 			k--;
 
-		sparseTable = new int[freqList.size()][k + 1];
+		sparseTableFischerHeun = new int[freqList.size()][k + 1];
 
 		for (int i = 0; i < freqList.size(); i++) {
 			for (int j = 0; j < k + 1; j++) {
 				if (j == 0) {
-					sparseTable[i][j] = allFreqs.indexOf(freqList.get(i));
+					sparseTableFischerHeun[i][j] = allFreqs.indexOf(freqList.get(i));
 				} else {
-					sparseTable[i][j] = getMaxRank(freqList, i, j) != -1 ? allFreqs.indexOf(freqList.get(getMaxRank(freqList, i, j))) : -1;
+					sparseTableFischerHeun[i][j] = getMaxRank(freqList, i, j) != -1 ? allFreqs.indexOf(freqList.get(getMaxRank(freqList, i, j))) : -1;
 				}
 			}
 		}
@@ -108,6 +107,35 @@ public class Sparse {
 		}
 	}
 
+	public static int RMxQ(ArrayList<Integer> freqList, int i, int j, int onemsiz) {
+		int k = 0;
+
+		while (true) {
+			if ((int)Math.pow(2, k) > j - i + 1) {
+				break;
+			}
+			k++;
+		}
+		if (k != 0)
+			k--;
+			
+		if (j - i + 1 > (int)Math.pow(2, k)) {
+			
+			
+			if (freqList.get(sparseTableFischerHeun[i][k]) > freqList.get(sparseTableFischerHeun[j - (int)Math.pow(2, k) + 1][k])) {
+			    return sparseTableFischerHeun[i][k];
+			} else if (freqList.get(sparseTableFischerHeun[i][k]) < freqList.get(sparseTableFischerHeun[j - (int)Math.pow(2, k) + 1][k])) {
+			    return sparseTableFischerHeun[j - (int)Math.pow(2, k) + 1][k];
+			} else {
+			    return Math.min(sparseTableFischerHeun[i][k], sparseTableFischerHeun[j - (int)Math.pow(2, k) + 1][k]);
+			}
+			
+
+		} else {
+			return sparseTableFischerHeun[i][k];
+		}
+	}
+
 	public static void printSparseTable(ArrayList<Integer> freqList, int k) {
 		//freqArray.forEach((key, value) -> System.out.print(key + ":" + value + "\t"));
 //		System.out.println();
@@ -123,6 +151,10 @@ public class Sparse {
 			}
 			System.out.println();
 		}
+	}
+
+	public static void clear() {
+		sparseTable = null;
 	}
 
 }

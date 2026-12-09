@@ -1,6 +1,6 @@
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.ArrayDeque;
 
 public class FischerHeun {
 	public static ArrayList<Block> blocks = new ArrayList<>();
@@ -8,6 +8,14 @@ public class FischerHeun {
 	public static int blockSize = -1;
 	public static ArrayList<Integer> allFreqs = new ArrayList<>();
 	public static ArrayList<Integer> blockMaximaList = new ArrayList<>();
+
+	public static void clear() {
+		blocks = new ArrayList<>();
+		cartesianNumbers = new HashMap<>();
+		blockSize = -1;
+		allFreqs = new ArrayList<>();
+		blockMaximaList = new ArrayList<>();
+	}
 
 	public static void buildStructure(ArrayList<Integer> freqList) {
 		blockSize = (int)(Math.floor(Math.sqrt(freqList.size())));
@@ -77,7 +85,7 @@ public class FischerHeun {
 
 
 		// ARA BLOCKS
-		int midRmqIndex = Sparse.RMxQ(blockMaximaList, firstBlockIndex + 1, secondBlockIndex - 1);
+		int midRmqIndex = Sparse.RMxQ(allFreqs, firstBlockIndex + 1, secondBlockIndex - 1, 0);
 		int midRmq = allFreqs.get(midRmqIndex);
 
 		int rmxq = (int)Math.max(firstRmq, Math.max(secondRmq, midRmq));

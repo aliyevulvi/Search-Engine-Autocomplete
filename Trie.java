@@ -1,7 +1,7 @@
 
-import java.util.Map;
-import java.util.HashMap;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Trie {
 
@@ -216,6 +216,12 @@ public class Trie {
         }
         
         return null;
+	}
+
+	public static void clear() {
+		rootNode = new Node();
+		rankValue = 0;
+		freqList = new ArrayList<>();
 	}
 
 }
