@@ -25,26 +25,25 @@ public class Trie {
 //		insert(rootNode, "toast", 4);
 //		insert(rootNode, "adana", 4);
 		rankTrie(rootNode);
-		Sparse.buildStructure(freqList);
+		//Sparse.buildStructure(freqList);
 		//FischerHeun.buildStructure(freqList);
 		//int rmxq = FischerHeun.RMxQ(1,6);
-		
 		//System.out.println("FH RMxQ Rank : " + rmxq + " Freq : " + freqList.get(rmxq));
 		//int a = 0;
 //		for (int i = 0; i < freqList.size(); i++) {
 //		    System.out.print(i+":"+freqList.get(i)+"\t");
 //		}
 //		System.out.println();
-        int rmxq = Sparse.RMxQ(freqList, 1, 6);
-		System.out.println("\nRMxQ Sparse RMxQ Rank : " + rmxq + " Freq : " + freqList.get(rmxq));    
+		//int rmxq = Sparse.RMxQ(freqList, 1, 6);
+		//System.out.println("\nRMxQ Sparse RMxQ Rank : " + rmxq + " Freq : " + freqList.get(rmxq));
 		//try {
 //			JsonMaker.exportToJson(rootNode, "visual/trie_data.json", -1);
 //		} catch (Exception e) {
 //			e.printStackTrace();
 //		}
 		//System.out.println("root");
-		//printTrie(rootNode);
-//		System.out.println();
+		printTrie(rootNode);
+		System.out.println();
 		//freqArray.forEach((key, value) -> System.out.print(key + ":" + value + "\t"));
 		//System.out.println();
 	}
@@ -199,6 +198,24 @@ public class Trie {
 			String nextIndent = indent + (isLast ? "    " : "│   ");
 			printTrie(target, nextIndent, childIsLast);
 		}
+	}
+
+	public static int[] searchInTrie(Node curr, String str) {
+        if (curr == null)
+            curr = rootNode;
+        
+        int[] interval = new int[2];
+        for (Map.Entry<String, Edge>  es : curr.children.entrySet()) {
+            if (es.getValue().label.startsWith(str)) {
+                interval[0] = es.getValue().target.l;
+                interval[1] = es.getValue().target.r;
+                return interval;
+            } else if (str.startsWith(es.getValue().label)) {
+                return searchInTrie(es.getValue().target, str.substring(es.getValue().label.length(), str.length()));
+            }
+        }
+        
+        return null;
 	}
 
 }

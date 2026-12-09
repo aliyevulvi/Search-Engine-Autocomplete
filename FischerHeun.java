@@ -11,8 +11,8 @@ public class FischerHeun {
 
 	public static void buildStructure(ArrayList<Integer> freqList) {
 		blockSize = (int)(Math.floor(Math.sqrt(freqList.size())));
-        allFreqs = freqList;
-        
+		allFreqs = freqList;
+
 		Block block = new Block();
 		for (int i = 0; i < freqList.size(); i++) {
 			if (i % blockSize == 0) {
@@ -51,31 +51,45 @@ public class FischerHeun {
 	public static int RMxQ(int i, int j) {
 		int firstBlockIndex = i / blockSize;
 		int firstFreqIndex = i % blockSize;
-		
+
 		int secondBlockIndex = j / blockSize;
 		int secondFreqIndex = j % blockSize;
-		
+
 		// FIRST RMQ
-		
+
 		Block firstBlock = blocks.get(firstBlockIndex);
-		int firstRmq = firstBlock.freqs.get(cartesianNumbers.get(firstBlock.type)[firstFreqIndex][firstBlock.freqs.size()-1]);
-				
+		int firstRmq = firstBlock.freqs.get(cartesianNumbers.get(firstBlock.type)[firstFreqIndex][firstBlock.freqs.size() - 1]);
+
 		// SECOND RMQ
 		Block secondBlock = blocks.get(secondBlockIndex);
 		int secondRmq = secondBlock.freqs.get(cartesianNumbers.get(secondBlock.type)[0][secondFreqIndex]);
-		
+
+		if (secondBlockIndex - firstBlockIndex == 1) {
+			int rmxq = (int)Math.max(firstRmq, secondRmq);
+			if (rmxq == firstRmq) {
+				return firstBlockIndex * blockSize + cartesianNumbers.get(firstBlock.type)[firstFreqIndex][firstBlock.freqs.size() - 1];
+			} else {
+				return secondBlockIndex * blockSize + cartesianNumbers.get(secondBlock.type)[0][secondFreqIndex];
+			}
+		} else if (firstBlockIndex == secondBlockIndex) {
+			return firstBlockIndex * blockSize + cartesianNumbers.get(firstBlock.type)[firstFreqIndex][secondFreqIndex];
+		}
+
+
 		// ARA BLOCKS
-		int midRmqIndex = Sparse.RMxQ(blockMaximaList, firstBlockIndex+1, secondBlockIndex-1);
+		int midRmqIndex = Sparse.RMxQ(blockMaximaList, firstBlockIndex + 1, secondBlockIndex - 1);
 		int midRmq = allFreqs.get(midRmqIndex);
-		
+
 		int rmxq = (int)Math.max(firstRmq, Math.max(secondRmq, midRmq));
-		
+
 		if (rmxq == firstRmq) {
-		    return allFreqs.indexOf(firstRmq);
+			//return allFreqs.indexOf(firstRmq);
+			return firstBlockIndex * blockSize + cartesianNumbers.get(firstBlock.type)[firstFreqIndex][firstBlock.freqs.size() - 1];
 		} else if (rmxq == secondRmq) {
-		    return allFreqs.indexOf(secondRmq);
+			//return allFreqs.indexOf(secondRmq);
+			return secondBlockIndex * blockSize + cartesianNumbers.get(secondBlock.type)[0][secondFreqIndex];
 		} else {
-		    return midRmqIndex;
+			return midRmqIndex;
 		}
 	}
 
