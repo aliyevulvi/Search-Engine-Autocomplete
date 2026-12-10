@@ -1,18 +1,23 @@
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.PriorityQueue;
 import java.util.Scanner;
 
 public class Console {
 
-    public static int suggestionNum = 3;
+    public static int suggestionNum = 2;
     public static String choice = "";
-    public static PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+    public static PriorityQueue<HeapObject> maxHeap = new PriorityQueue<>(
+            Comparator.comparingInt((HeapObject obj) -> obj.frequency).reversed()
+                    .thenComparingInt(obj -> obj.rank)
+    );
+    public static ArrayList<Integer> topKList = new ArrayList<>();
+
 
     public static void clear() {
         choice = "";
-        maxHeap.clear();
+        // maxHeap.clear();
     }
 
     public static void main(String[] args) {
@@ -37,7 +42,6 @@ public class Console {
             return;
         }
 
-        ArrayList<Integer> results = new ArrayList<>();
 
         while (!choice.equals("1") && !choice.equals("2")) {
             System.out.print("Choose RMxQ Structure [ (1) Sparse / (2) Fischer-Heun ] : ");
@@ -48,51 +52,45 @@ public class Console {
             }
         }
 
-        calculate(interval, Trie.freqList);
+        maxHeapStructure(interval, Trie.freqList);
 
-        System.out.println("Max Heap : " + maxHeap.toString());
+        System.out.println("Top K : " + topKList);
 
+        // System.out.println("Max Heap : " + maxHeap.toString());
 //		
 //		main(args);
     }
 
-    public static void calculate(int[] interval, ArrayList<Integer> freqList) {
-        int sugNum = suggestionNum;
+    public static int calculate(int[] interval, ArrayList<Integer> freqList) {
+        return choice.equals("1") ? Sparse.RMxQ(freqList, interval[0], interval[1]) : FischerHeun.RMxQ(interval[0], interval[1]);
+    }
+
+    public static void maxHeapStructure(int[] interval, ArrayList<Integer> freqList) {
 
         if (interval[1] - interval[0] + 1 < suggestionNum) {
-            sugNum = interval[1] - interval[0] + 1;
+            suggestionNum = interval[1] - interval[0] + 1;
         }
 
-        int foundRank = choice.equals("1") ? Sparse.RMxQ(freqList, interval[0], interval[1]) : FischerHeun.RMxQ(interval[0], interval[1]);
-        maxHeap.add(freqList.get(foundRank));
-        if (maxHeap.size() == sugNum) {
-            return;
-        }
+        int firstRank = calculate(interval, freqList);
+        maxHeap.add(new HeapObject(interval, firstRank, freqList.get(firstRank)));
 
-        int[] leftInterval = {interval[0], foundRank - 1};
-        int[] rightInterval = {foundRank + 1, interval[1]};
+        while (topKList.size() < suggestionNum) {
+            HeapObject top = maxHeap.poll();
+            topKList.add(top.rank);
 
-        if (foundRank == interval[0]) {
-
-        } else if (foundRank - 1 == interval[0]) {
-            maxHeap.add(freqList.get(foundRank - 1));
-            if (maxHeap.size() == sugNum) {
-                return;
+            if (top.interval[0] != top.rank) {
+                int leftIntervalRMxQ = calculate(new int[]{top.interval[0], top.rank - 1}, freqList);
+                maxHeap.add(new HeapObject(new int[]{top.interval[0], top.rank - 1}, leftIntervalRMxQ, freqList.get(leftIntervalRMxQ)));
             }
-        } else {
-            calculate(leftInterval, freqList);
-        }
 
-        if () {
-
-        } else if (foundRank + 1 == interval[1]) {
-            maxHeap.add(freqList.get(foundRank + 1));
-            if (maxHeap.size() == sugNum) {
-                return;
+            if (top.interval[1] != top.rank) {
+                int rightIntervalRMxQ = calculate(new int[]{top.rank + 1, top.interval[1]}, freqList);
+                maxHeap.add(new HeapObject(new int[]{top.rank + 1, top.interval[1]}, rightIntervalRMxQ, freqList.get(rightIntervalRMxQ)));
             }
-        } else {
-            calculate(rightInterval, freqList);
+
         }
 
     }
+
+
 }
