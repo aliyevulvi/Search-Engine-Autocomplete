@@ -11,6 +11,13 @@ public class Trie {
 	public static ArrayList<Integer> freqList = new ArrayList<>();
 	public static ArrayList<String> rankedTerms = new ArrayList<>();
 
+	public static void clear() {
+		rootNode = new Node();
+		rankValue = 0;
+		freqList = new ArrayList<>();
+		rankedTerms.clear();
+	}
+	
 	public static void main(String[] args) {
 		HashMap<String, Integer> data = FileReader.read();
 
@@ -221,11 +228,5 @@ public class Trie {
         return null;
 	}
 
-	public static void clear() {
-		rootNode = new Node();
-		rankValue = 0;
-		freqList = new ArrayList<>();
-		rankedTerms.clear();
-	}
 
 }

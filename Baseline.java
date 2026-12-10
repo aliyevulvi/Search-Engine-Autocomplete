@@ -3,20 +3,22 @@ import java.util.Comparator;
 
 public class Baseline {
 	
-	public static ArrayList<Integer> RMxQ(int[] interval, ArrayList<Integer> freqList, int sugNum) {
-	    int i = interval[0];
-	    int j = interval[1];
-	    ArrayList<Integer> subList = new ArrayList<>(freqList.subList(i, j+1));
-	    
-	    ArrayList<Integer> sortedList = new ArrayList<>(subList.subList(0, subList.size()));
-	    sortedList.sort(Comparator.reverseOrder());
-	    
-	    ArrayList<Integer> topKList = new ArrayList<>();
-	    
-	    for (Integer el : sortedList) {
-	        topKList.add(subList.indexOf(el));
-	    }
-	    
-	    return new ArrayList<>(topKList.subList(0, sugNum));
+	public static ArrayList<Node> RMxQ(int[] interval, ArrayList<Integer> freqList, ArrayList<String> rankedTerms, int sugNum) {
+
+		ArrayList<Node> A = new ArrayList<>();
+
+		for (int i = 0; i < freqList.size(); i++) {
+			A.add(new Node(i, freqList.get(i), rankedTerms.get(i)));
+		}
+
+		ArrayList<Node> subA = new ArrayList<>(A.subList(interval[0], interval[1]+1));
+		subA.sort(Comparator.comparingInt((Node n ) -> n.frequency).reversed());
+		
+		
+		ArrayList<Node> topKList = new ArrayList<>(subA.subList(0, sugNum));
+		return topKList;
+
 	}
+
+
 }
