@@ -51,8 +51,8 @@ public class Sparse {
 			k--;
 
 		sparseTableFischerHeun = new int[freqList.size()][k + 1];
-		System.out.println(allFreqs + "  " + k);
-		System.out.println(freqList);
+		//System.out.println(allFreqs + "  " + k);
+//		System.out.println(freqList);
 
 		for (int i = 0; i < freqList.size(); i++) {
 			for (int j = 0; j < k + 1; j++) {
@@ -65,7 +65,7 @@ public class Sparse {
 			}
 		}
 
-		printSparseTable(freqList, k);
+		//printSparseTable(freqList, k);
 
 	}
 	

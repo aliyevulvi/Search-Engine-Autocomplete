@@ -9,6 +9,7 @@ public class Trie {
 	public static int rankValue = 0;
 	//public static HashMap<Integer, Integer> freqArray = new HashMap<>();
 	public static ArrayList<Integer> freqList = new ArrayList<>();
+	public static ArrayList<String> rankedTerms = new ArrayList<>();
 
 	public static void main(String[] args) {
 		HashMap<String, Integer> data = FileReader.read();
@@ -17,14 +18,14 @@ public class Trie {
 			System.out.println("Error Occured");
 			return;
 		}
-		System.out.println("Data Size : " + data.size());
+		//System.out.println("Data Size : " + data.size());
 		data.forEach((key, value) -> insert(rootNode, key, value));
 		//insert(rootNode, "test", 1);
 //		insert(rootNode, "team", 2);
 //		insert(rootNode, "te", 3);
 //		insert(rootNode, "toast", 4);
 //		insert(rootNode, "adana", 4);
-		rankTrie(rootNode);
+		rankTrie(rootNode, "");
 		//Sparse.buildStructure(freqList);
 		//FischerHeun.buildStructure(freqList);
 		//int rmxq = FischerHeun.RMxQ(1,6);
@@ -42,8 +43,8 @@ public class Trie {
 //			e.printStackTrace();
 //		}
 		//System.out.println("root");
-		printTrie(rootNode);
-		System.out.println();
+		//printTrie(rootNode);
+//		System.out.println();
 		//freqArray.forEach((key, value) -> System.out.print(key + ":" + value + "\t"));
 		//System.out.println();
 	}
@@ -141,12 +142,13 @@ public class Trie {
 //        }
 //    }
 
-	public static void rankTrie(Node currNode) {
+	public static void rankTrie(Node currNode, String str) {
 		if (currNode.children.isEmpty()) {
 			currNode.rank = rankValue;
 			currNode.l = rankValue;
 			currNode.r = rankValue;
 			freqList.add(currNode.frequency);
+			rankedTerms.add(str);
 			rankValue++;
 			return;
 		}
@@ -154,11 +156,12 @@ public class Trie {
 		if (currNode.isEow) {
 			currNode.rank = rankValue;
 			freqList.add(currNode.frequency);
+			rankedTerms.add(str);
 			rankValue++;
 		}
 
 		for (Map.Entry<String, Edge> es : currNode.children.entrySet()) {
-			rankTrie(es.getValue().target);
+			rankTrie(es.getValue().target, str + es.getValue().label);
 		}
 
 		int counter = 0;
@@ -222,6 +225,7 @@ public class Trie {
 		rootNode = new Node();
 		rankValue = 0;
 		freqList = new ArrayList<>();
+		rankedTerms.clear();
 	}
 
 }
