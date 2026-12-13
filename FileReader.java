@@ -9,7 +9,7 @@ public class FileReader {
     public static HashMap<String, Integer>  read() {
         HashMap<String, Integer> data = new HashMap<>();
         
-        Path path = Path.of("input files/input files/tiny.tsv");
+        Path path = Path.of("input files/input files/tr_24hour.tsv");
 
         try (BufferedReader br = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             String line;
